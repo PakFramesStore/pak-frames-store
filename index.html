@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pak Frames Store | Premium Decor 2026</title>
+    
+    <!-- React & ReactDOM (Core Engine) -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+    
+    <!-- Babel (To understand JSX) -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <!-- Tailwind CSS (Styling) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Phosphor Icons (Icons) -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <style>
+        /* Custom Styles */
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; overflow-x: hidden; }
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        
+        /* Loading Animation */
+        #preloader {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: #0f172a; display: flex; flex-direction: column;
+            justify-content: center; align-items: center; z-index: 9999;
+            color: #facc15; font-size: 1.5rem; font-weight: bold;
+        }
+        .spinner {
+            width: 40px; height: 40px; border: 4px solid #334155;
+            border-top: 4px solid #facc15; border-radius: 50%;
+            animation: spin 1s linear infinite; margin-bottom: 20px;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+    
+    <!-- Preloader (Jab tak site load na ho) -->
+    <div id="preloader">
+        <div class="spinner"></div>
+        <div>Loading Pak Frames Store...</div>
+    </div>
+
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+
+        // --- ADMIN CONFIGURATION (Yahan apni details change karein) ---
+        const ADMIN_WHATSAPP = "923234278614"; // Tera Number
+        const ADMIN_EMAIL = "theprodigyabdullah167@gmail.com"; // Tera Email
+        const STORE_NAME = "Pak Frames Store";
+        const CURRENT_YEAR = "2026";
+
+        // --- PRODUCT DATABASE ---
+        // Bhai, naye products yahan neeche wali list mein add karna.
+        // Image ke liye Unsplash ka link use karna jo maine format diya hai.
+        const initialProducts = [
+            { 
+                id: 1, 
+                name: "Abstract Golden Royal Frame", 
+                price: 3500, 
+                category: "Luxury", 
+                description: "Premium gold leaf finish, perfect for drawing rooms.",
+                image: "https://images.unsplash.com/photo-1577083552431-6e5fd01aa342?q=80&w=800&auto=format&fit=crop" 
+            },
+            { 
+                id: 2, 
+                name: "Nature's Peace Wall Art", 
+                price: 1800, 
+                category: "Nature", 
+                description: "Calming green forest scenery with matte finish.",
+                image: "https://images.unsplash.com/photo-1513519245088-0e12902e5a38?q=80&w=800&auto=format&fit=crop" 
+            },
+            { 
+                id: 3, 
+                name: "Modern Minimalist Black", 
+                price: 1200, 
+                category: "Modern", 
+                description: "Sleek black frame for modern offices and homes.",
+                image: "https://images.unsplash.com/photo-1582037928769-181f242af501?q=80&w=800&auto=format&fit=crop" 
+            },
+            { 
+                id: 4, 
+                name: "Vintage Hand-Carved Wood", 
+                price: 4500, 
+                category: "Vintage", 
+                description: "Authentic wooden carving frame, antique style.",
+                image: "https://images.unsplash.com/photo-1549887552-93f954d1d960?q=80&w=800&auto=format&fit=crop" 
+            },
+            { 
+                id: 5, 
+                name: "Ocean Blue Abstract Waves", 
+                price: 2200, 
+                category: "Modern", 
+                description: "Deep blue tones to add depth to your walls.",
+                image: "https://images.unsplash.com/photo-1549490349-8643362247b5?q=80&w=800&auto=format&fit=crop" 
+            },
+            { 
+                id: 6, 
+                name: "Classic Family Portrait Frame", 
+                price: 950, 
+                category: "Classic", 
+                description: "Standard size frame for family photos.",
+                image: "https://images.unsplash.com/photo-1531346878377-a513bc95f30f?q=80&w=800&auto=format&fit=crop" 
+            },
+            { 
+                id: 7, 
+                name: "Islamic Calligraphy Art", 
+                price: 2800, 
+                category: "Religious", 
+                description: "Beautiful calligraphy with gold accents.",
+                image: "https://images.unsplash.com/photo-1584551246679-0daf3d275d0f?q=80&w=800&auto=format&fit=crop" 
+            },
+            { 
+                id: 8, 
+                name: "Geometric Luxury Decor", 
+                price: 3000, 
+                category: "Luxury", 
+                description: "Sharp geometric shapes for a bold look.",
+                image: "https://images.unsplash.com/photo-1617104424032-b9bd6972d0e4?q=80&w=800&auto=format&fit=crop" 
+            },
+        ];
+
+        function App() {
+            // --- STATE MANAGEMENT ---
+            const [view, setView] = useState("home"); 
+            const [products, setProducts] = useState(initialProducts);
+            const [cart, setCart] = useState([]);
+            const [searchTerm, setSearchTerm] = useState("");
+            const [suggestions, setSuggestions] = useState([]);
+            const [showSidebar, setShowSidebar] = useState(false);
+            const [orderHistory, setOrderHistory] = useState([]);
+            
+            // User Data
+            const [user, setUser] = useState({
+                name: "",
+                email: "",
+                phone: "",
+                address: "",
+                wallet: 0 // Default Wallet Balance
+            });
+
+            // Loader Removal
+            useEffect(() => {
+                setTimeout(() => {
+                    const loader = document.getElementById('preloader');
+                    if(loader) loader.style.display = 'none';
+                }, 1000);
+            }, []);
+
+            // Search Logic (Live Suggestions)
+            useEffect(() => {
+                if (searchTerm.length > 0) {
+                    const results = products.filter(p => 
+                        p.name.toLowerCase().includes(searchTerm.toLowerCase()) || 
+                        p.category.toLowerCase().includes(searchTerm.toLowerCase())
+                    );
+                    setSuggestions(results);
+                } else {
+                    setSuggestions([]);
+                }
+            }, [searchTerm]);
+
+            // --- ACTIONS ---
+
+            const addToCart = (product) => {
+                setCart([...cart, { ...product, cartId: Date.now() }]);
+            };
+
+            const removeFromCart = (id) => {
+                setCart(cart.filter(item => item.cartId !== id));
+            };
+
+            const handlePlaceOrder = () => {
+                // Validation checks
+                if (!user.name || !user.phone || !user.address) {
+                    alert("Order karne se pehle Profile mein Address aur Phone Number save karein!");
+                    setView("profile");
+                    return;
+                }
+
+                const totalAmount = cart.reduce((acc, item) => acc + item.price, 0);
+
+                // Create WhatsApp Message
+                let message = `*NEW ORDER (${CURRENT_YEAR}) - ${STORE_NAME}*%0a`;
+                message += `---------------------------%0a`;
+                message += `*Customer:* ${user.name}%0a`;
+                message += `*Phone:* ${user.phone}%0a`;
+                message += `*Address:* ${user.address}%0a`;
+                message += `---------------------------%0a*Items Ordered:*%0a`;
+                
+                cart.forEach(item => {
+                    message += `- ${item.name} (Rs. ${item.price})%0a`;
+                });
+
+                message += `---------------------------%0a`;
+                message += `*Total Amount:* Rs. ${totalAmount}%0a`;
+                
+                if (user.wallet >= totalAmount) {
+                     message += `*Payment:* Paid via Wallet ? (Remaining: Rs. ${user.wallet - totalAmount})`;
+                     // Deduct wallet locally for demo
+                     setUser({...user, wallet: user.wallet - totalAmount});
+                } else {
+                     message += `*Payment:* Cash on Delivery ??`;
+                }
+
+                // Save to history
+                const newOrder = {
+                    id: Date.now(),
+                    date: new Date().toLocaleDateString(),
+                    items: cart,
+                    total: totalAmount,
+                    status: "Sent to WhatsApp"
+                };
+                setOrderHistory([newOrder, ...orderHistory]);
+
+                // Open WhatsApp
+                window.open(`https://wa.me/${ADMIN_WHATSAPP}?text=${message}`, '_blank');
+                
+                // Reset
+                setCart([]);
+                setView("success");
+            };
+
+            const handleNewsletter = (e) => {
+                e.preventDefault();
+                const email = e.target.newsEmail.value;
+                // Opens users email client to send mail to you
+                window.open(`mailto:${ADMIN_EMAIL}?subject=Newsletter Subscription&body=Please add ${email} to newsletter.`);
+                alert("Subscription request sent to Admin!");
+                e.target.reset();
+            };
+
+            // --- COMPONENT HELPERS ---
+            
+            const SidebarLink = ({ icon, text, target }) => (
+                <div 
+                    onClick={() => { setView(target); setShowSidebar(false); window.scrollTo(0,0); }} 
+                    className="flex items-center gap-3 p-3 cursor-pointer hover:bg-slate-800 hover:text-yellow-400 rounded transition"
+                >
+                    <i className={`ph ${icon} text-xl`}></i>
+                    <span className="font-medium">{text}</span>
+                </div>
+            );
+
+            return (
+                <div className="flex flex-col min-h-screen relative">
+                    
+                    {/* --- SIDEBAR OVERLAY --- */}
+                    {showSidebar && (
+                        <div className="fixed inset-0 z-[100] flex">
+                            <div className="bg-slate-900 w-72 text-white p-6 shadow-2xl flex flex-col h-full overflow-y-auto">
+                                <div className="flex justify-between items-center mb-8 border-b border-slate-700 pb-4">
+                                    <h2 className="text-xl font-bold text-yellow-400">MENU</h2>
+                                    <button onClick={() => setShowSidebar(false)}><i className="ph ph-x text-2xl"></i></button>
+                                </div>
+                                <div className="space-y-2 flex-grow">
+                                    <SidebarLink icon="ph-house" text="Home" target="home" />
+                                    <SidebarLink icon="ph-user" text="My Profile & Wallet" target="profile" />
+                                    <SidebarLink icon="ph-clock-counter-clockwise" text="Order History" target="orders" />
+                                    <div className="h-px bg-slate-700 my-2"></div>
+                                    <SidebarLink icon="ph-info" text="About Us" target="about" />
+                                    <SidebarLink icon="ph-shield-check" text="Privacy Policy" target="privacy" />
+                                    <SidebarLink icon="ph-scroll" text="Terms of Service" target="terms" />
+                                    <SidebarLink icon="ph-question" text="FAQs" target="faqs" />
+                                    <SidebarLink icon="ph-headset" text="Help / Support" target="support" />
+                                </div>
+                                <div className="mt-4 pt-4 border-t border-slate-700 text-xs text-slate-500 text-center">
+                                    App Version 2.0 (2026)
+                                </div>
+                            </div>
+                            <div className="flex-1 bg-black/60 backdrop-blur-sm" onClick={() => setShowSidebar(false)}></div>
+                        </div>
+                    )}
+
+                    {/* --- NAVBAR --- */}
+                    <nav className="bg-slate-900 text-white sticky top-0 z-50 shadow-lg px-4 py-3">
+                        <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
+                            
+                            {/* Left: Menu & Logo */}
+                            <div className="flex items-center gap-3">
+                                <button onClick={() => setShowSidebar(true)} className="p-1 hover:text-yellow-400">
+                                    <i className="ph ph-list text-2xl"></i>
+                                </button>
+                                <div onClick={() => setView("home")} className="cursor-pointer flex items-center gap-2">
+                                    <i className="ph-fill ph-frame-corners text-yellow-400 text-2xl"></i>
+                                    <span className="font-bold text-lg md:text-xl tracking-wide hidden md:block">PAK FRAMES</span>
+                                </div>
+                            </div>
+
+                            {/* Center: Search Bar with Suggestions */}
+                            <div className="flex-1 max-w-lg relative">
+                                <div className="relative">
+                                    <input 
+                                        type="text" 
+                                        placeholder="Search frames (e.g., Golden, Nature)..." 
+                                        className="w-full bg-slate-800 text-white rounded-full py-2 pl-4 pr-10 focus:outline-none focus:ring-2 focus:ring-yellow-400 text-sm"
+                                        value={searchTerm}
+                                        onChange={(e) => setSearchTerm(e.target.value)}
+                                    />
+                                    <i className="ph ph-magnifying-glass absolute right-3 top-2.5 text-slate-400"></i>
+                                </div>
+                                
+                                {/* Live Search Results Dropdown */}
+                                {suggestions.length > 0 && (
+                                    <div className="absolute top-12 left-0 w-full bg-white text-slate-900 rounded-lg shadow-xl overflow-hidden z-[60] border border-gray-100">
+                                        {suggestions.map(s => (
+                                            <div 
+                                                key={s.id} 
+                                                onClick={() => { setSearchTerm(""); setSuggestions([]); setProducts([s]); setView("home"); }}
+                                                className="p-3 hover:bg-yellow-50 cursor-pointer flex items-center gap-3 border-b border-gray-100 last:border-0"
+                                            >
+                                                <img src={s.image} className="w-10 h-10 object-cover rounded" />
+                                                <div className="text-sm font-medium">{s.name}</div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                )}
+                            </div>
+
+                            {/* Right: Cart & Profile */}
+                            <div className="flex items-center gap-4">
+                                <div onClick={() => setView("profile")} className="hidden md:flex flex-col items-end cursor-pointer leading-tight">
+                                    <span className="text-[10px] text-slate-400">Wallet</span>
+                                    <span className="text-xs font-bold text-yellow-400">Rs. {user.wallet}</span>
+                                </div>
+                                <button onClick={() => setView("cart")} className="relative p-1 hover:text-yellow-400">
+                                    <i className="ph ph-shopping-cart text-2xl"></i>
+                                    {cart.length > 0 && <span className="absolute -top-1 -right-1 bg-red-600 text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">{cart.length}</span>}
+                                </button>
+                            </div>
+                        </div>
+                    </nav>
+
+                    {/* --- MAIN CONTENT AREA --- */}
+                    <main className="flex-grow max-w-7xl mx-auto w-full p-4 md:p-6">
+
+                        {/* VIEW: HOME */}
+                        {view === "home" && (
+                            <div className="animate-fade-in">
+                                {/* Hero Section */}
+                                {products.length > 1 && (
+                                    <div className="relative rounded-2xl overflow-hidden shadow-2xl mb-10 h-64 md:h-80 group">
+                                        <img src="https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?q=80&w=1200&auto=format&fit=crop" className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
+                                        <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent flex flex-col justify-end p-8 text-white">
+                                            <span className="bg-yellow-400 text-black text-xs font-bold px-2 py-1 rounded w-fit mb-2">NEW ARRIVALS 2026</span>
+                                            <h1 className="text-3xl md:text-5xl font-bold mb-2">Elevate Your Space</h1>
+                                            <p className="text-gray-300 max-w-md text-sm md:text-base">Discover the Abstract Golden Series and more. Handcrafted perfection delivered to your doorstep.</p>
+                                        </div>
+                                    </div>
+                                )}
+
+                                {/* Products Grid */}
+                                <div className="flex items-center justify-between mb-6">
+                                    <h2 className="text-2xl font-bold text-slate-800">Latest Collection</h2>
+                                    <button onClick={() => {setProducts(initialProducts); setSearchTerm("")}} className="text-sm text-blue-600 underline">View All</button>
+                                </div>
+
+                                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-8">
+                                    {products.map(product => (
+                                        <div key={product.id} className="bg-white rounded-xl shadow-sm hover:shadow-xl transition border border-gray-100 overflow-hidden flex flex-col">
+                                            <div className="relative h-48 bg-gray-200">
+                                                <img src={product.image} alt={product.name} className="w-full h-full object-cover" />
+                                                <button onClick={() => addToCart(product)} className="absolute bottom-2 right-2 bg-slate-900 text-white p-2 rounded-full hover:bg-yellow-400 hover:text-slate-900 shadow-lg transition">
+                                                    <i className="ph-bold ph-plus"></i>
+                                                </button>
+                                            </div>
+                                            <div className="p-4 flex-grow flex flex-col">
+                                                <span className="text-[10px] uppercase tracking-wider text-gray-500 font-bold">{product.category}</span>
+                                                <h3 className="font-bold text-slate-900 text-lg mb-1 leading-tight">{product.name}</h3>
+                                                <p className="text-xs text-gray-500 mb-3 line-clamp-2">{product.description}</p>
+                                                <div className="mt-auto flex justify-between items-center">
+                                                    <span className="text-lg font-bold text-yellow-600">Rs. {product.price}</span>
+                                                    <div className="flex text-yellow-400 text-[10px]">
+                                                        <i className="ph-fill ph-star"></i><i className="ph-fill ph-star"></i><i className="ph-fill ph-star"></i><i className="ph-fill ph-star"></i><i className="ph-fill ph-star"></i>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        )}
+
+                        {/* VIEW: CART */}
+                        {view === "cart" && (
+                            <div className="max-w-4xl mx-auto">
+                                <h2 className="text-2xl font-bold mb-6 flex items-center gap-2"><i className="ph-fill ph-shopping-cart"></i> Your Cart</h2>
+                                {cart.length === 0 ? (
+                                    <div className="bg-white p-10 rounded-xl text-center shadow-sm">
+                                        <i className="ph ph-shopping-bag-open text-6xl text-gray-300 mb-4"></i>
+                                        <p className="text-gray-500 mb-4">Your cart is currently empty.</p>
+                                        <button onClick={() => setView("home")} className="bg-slate-900 text-white px-6 py-2 rounded-lg font-bold">Start Shopping</button>
+                                    </div>
+                                ) : (
+                                    <div className="grid md:grid-cols-3 gap-8">
+                                        <div className="md:col-span-2 space-y-4">
+                                            {cart.map(item => (
+                                                <div key={item.cartId} className="bg-white p-4 rounded-xl shadow-sm border border-gray-100 flex gap-4 items-center">
+                                                    <img src={item.image} className="w-20 h-20 object-cover rounded-lg bg-gray-200" />
+                                                    <div className="flex-1">
+                                                        <h3 className="font-bold text-slate-900">{item.name}</h3>
+                                                        <p className="text-slate-500 text-sm">Category: {item.category}</p>
+                                                        <p className="text-yellow-600 font-bold mt-1">Rs. {item.price}</p>
+                                                    </div>
+                                                    <button onClick={() => removeFromCart(item.cartId)} className="text-red-500 hover:bg-red-50 p-2 rounded-full">
+                                                        <i className="ph ph-trash text-xl"></i>
+                                                    </button>
+                                                </div>
+                                            ))}
+                                        </div>
+                                        <div className="bg-white p-6 rounded-xl shadow-lg h-fit border border-gray-200">
+                                            <h3 className="font-bold text-lg mb-4">Order Summary</h3>
+                                            <div className="flex justify-between mb-2 text-sm text-gray-600"><span>Subtotal</span><span>Rs. {cart.reduce((a,b)=>a+b.price,0)}</span></div>
+                                            <div className="flex justify-between mb-4 text-sm text-gray-600"><span>Delivery</span><span className="text-green-600">Free</span></div>
+                                            <div className="border-t pt-4 flex justify-between font-bold text-xl mb-6"><span>Total</span><span>Rs. {cart.reduce((a,b)=>a+b.price,0)}</span></div>
+                                            
+                                            {/* Wallet Info */}
+                                            <div className="bg-slate-50 p-3 rounded mb-4 text-xs text-slate-600 flex justify-between">
+                                                <span>Wallet Balance:</span>
+                                                <span className="font-bold">Rs. {user.wallet}</span>
+                                            </div>
+
+                                            <button onClick={handlePlaceOrder} className="w-full bg-green-500 text-white py-3 rounded-lg font-bold hover:bg-green-600 shadow-lg flex items-center justify-center gap-2 transition transform active:scale-95">
+                                                <i className="ph-bold ph-whatsapp-logo text-xl"></i> Confirm Order
+                                            </button>
+                                            <p className="text-[10px] text-center text-gray-400 mt-2">Order details will be sent to Admin via WhatsApp</p>
+                                        </div>
+                                    </div>
+                                )}
+                            </div>
+                        )}
+
+                        {/* VIEW: PROFILE */}
+                        {view === "profile" && (
+                            <div className="max-w-xl mx-auto bg-white p-8 rounded-2xl shadow-lg border border-gray-100">
+                                <div className="text-center mb-8">
+                                    <div className="w-20 h-20 bg-slate-900 text-yellow-400 rounded-full flex items-center justify-center text-3xl font-bold mx-auto mb-3">
+                                        {user.name ? user.name.charAt(0).toUpperCase() : <i className="ph ph-user"></i>}
+                                    </div>
+                                    <h2 className="text-2xl font-bold">My Profile</h2>
+                                    <p className="text-gray-500 text-sm">Manage your shipping details</p>
+                                </div>
+
+                                <div className="space-y-4">
+                                    {/* Wallet Section */}
+                                    <div className="bg-gradient-to-r from-slate-800 to-slate-900 p-4 rounded-xl text-white flex justify-between items-center mb-6">
+                                        <div>
+                                            <p className="text-xs text-gray-400">Current Balance</p>
+                                            <p className="text-2xl font-bold text-yellow-400">Rs. {user.wallet}</p>
+                                        </div>
+                                        <button 
+                                            onClick={() => {
+                                                const amt = prompt("Enter amount to add (Demo Mode):");
+                                                if(amt && !isNaN(amt)) setUser({...user, wallet: user.wallet + parseInt(amt)});
+                                            }}
+                                            className="bg-yellow-400 text-black text-xs px-3 py-2 rounded font-bold hover:bg-yellow-500"
+                                        >
+                                            + Add Money
+                                        </button>
+                                    </div>
+
+                                    {/* Form */}
+                                    <div>
+                                        <label className="text-sm font-bold text-gray-700">Full Name</label>
+                                        <input type="text" value={user.name} onChange={(e) => setUser({...user, name: e.target.value})} className="w-full border border-gray-300 p-3 rounded-lg mt-1 focus:ring-2 focus:ring-yellow-400 focus:outline-none" placeholder="Enter your name" />
+                                    </div>
+                                    <div>
+                                        <label className="text-sm font-bold text-gray-700">Phone (WhatsApp)</label>
+                                        <input type="text" value={user.phone} onChange={(e) => setUser({...user, phone: e.target.value})} className="w-full border border-gray-300 p-3 rounded-lg mt-1 focus:ring-2 focus:ring-yellow-400 focus:outline-none" placeholder="+92 300 1234567" />
+                                    </div>
+                                    <div>
+                                        <label className="text-sm font-bold text-gray-700">Complete Address</label>
+                                        <textarea value={user.address} onChange={(e) => setUser({...user, address: e.target.value})} className="w-full border border-gray-300 p-3 rounded-lg mt-1 focus:ring-2 focus:ring-yellow-400 focus:outline-none" rows="3" placeholder="House #, Street, Area, City"></textarea>
+                                    </div>
+                                    
+                                    <button onClick={() => {alert("Details Saved Successfully!"); setView("home")}} className="w-full bg-slate-900 text-white py-3 rounded-lg font-bold hover:bg-slate-800 mt-4">Save & Continue Shopping</button>
+                                </div>
+                                
+                                <div className="mt-8 pt-6 border-t">
+                                    <h3 className="font-bold mb-2">Admin / Manager Tools</h3>
+                                    <button 
+                                        onClick={() => {
+                                            const name = prompt("Product Name:");
+                                            const price = prompt("Price:");
+                                            if(name && price) {
+                                                setProducts([...products, {
+                                                    id: Date.now(), 
+                                                    name: name, 
+                                                    price: parseInt(price), 
+                                                    category: "Custom", 
+                                                    image: "https://images.unsplash.com/photo-1513519245088-0e12902e5a38?q=80&w=200",
+                                                    description: "Added by user"
+                                                }]);
+                                                alert("Product added temporarily! (Refresh karne pe chala jayega)");
+                                            }
+                                        }}
+                                        className="text-xs bg-gray-200 px-3 py-1 rounded hover:bg-gray-300"
+                                    >
+                                        + Add Temporary Product
+                                    </button>
+                                </div>
+                            </div>
+                        )}
+
+                        {/* VIEW: ORDER HISTORY */}
+                        {view === "orders" && (
+                            <div className="max-w-3xl mx-auto">
+                                <h2 className="text-2xl font-bold mb-6">Order History</h2>
+                                {orderHistory.length === 0 ? (
+                                    <div className="text-gray-500">No orders placed yet.</div>
+                                ) : (
+                                    <div className="space-y-4">
+                                        {orderHistory.map(order => (
+                                            <div key={order.id} className="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+                                                <div className="flex justify-between border-b pb-2 mb-2">
+                                                    <span className="font-bold">Order #{order.id.toString().slice(-6)}</span>
+                                                    <span className="text-sm text-gray-500">{order.date}</span>
+                                                </div>
+                                                <div className="text-sm space-y-1 mb-3">
+                                                    {order.items.map((item, idx) => (
+                                                        <div key={idx} className="flex justify-between">
+                                                            <span>{item.name}</span>
+                                                            <span className="text-gray-500">Rs. {item.price}</span>
+                                                        </div>
+                                                    ))}
+                                                </div>
+                                                <div className="flex justify-between items-center pt-2 border-t">
+                                                    <span className="bg-green-100 text-green-700 text-xs px-2 py-1 rounded font-bold">{order.status}</span>
+                                                    <span className="font-bold text-lg">Total: Rs. {order.total}</span>
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                )}
+                            </div>
+                        )}
+
+                        {/* VIEW: CONTENT PAGES (Full Text) */}
+                        {view === "privacy" && (
+                            <div className="max-w-4xl mx-auto bg-white p-10 rounded-xl shadow">
+                                <h1 className="text-3xl font-bold mb-4">Privacy Policy</h1>
+                                <p className="text-sm text-gray-500 mb-6">Last Updated: January 2026</p>
+                                <div className="space-y-4 text-gray-700 leading-relaxed">
+                                    <p>Welcome to <strong>{STORE_NAME}</strong>. We respect your privacy and are committed to protecting your personal data.</p>
+                                    <h3 className="font-bold text-black text-lg">1. Information We Collect</h3>
+                                    <p>We only collect information necessary to fulfill your orders. This includes your Name, Delivery Address, and Phone Number (for WhatsApp coordination).</p>
+                                    <h3 className="font-bold text-black text-lg">2. How We Use Your Data</h3>
+                                    <p>Your data is used solely for shipping and customer support. We do not sell your data to third parties.</p>
+                                    <h3 className="font-bold text-black text-lg">3. Security</h3>
+                                    <p>We prioritize the security of your data. However, please note that no method of transmission over the internet is 100% secure.</p>
+                                    <h3 className="font-bold text-black text-lg">4. Contact Us</h3>
+                                    <p>If you have questions, please contact us at {ADMIN_EMAIL}.</p>
+                                </div>
+                            </div>
+                        )}
+
+                        {view === "terms" && (
+                            <div className="max-w-4xl mx-auto bg-white p-10 rounded-xl shadow">
+                                <h1 className="text-3xl font-bold mb-4">Terms of Service</h1>
+                                <div className="space-y-4 text-gray-700 leading-relaxed">
+                                    <h3 className="font-bold text-black text-lg">1. Introduction</h3>
+                                    <p>By accessing this website, you agree to comply with these terms and conditions.</p>
+                                    <h3 className="font-bold text-black text-lg">2. Products & Pricing</h3>
+                                    <p>All prices are in Pakistani Rupees (PKR). We reserve the right to modify prices without notice. Frames may vary slightly in color due to screen settings.</p>
+                                    <h3 className="font-bold text-black text-lg">3. Orders & Cancellation</h3>
+                                    <p>Orders can be cancelled before dispatch. Once dispatched via courier, cancellation is not possible.</p>
+                                    <h3 className="font-bold text-black text-lg">4. Returns</h3>
+                                    <p>Broken items must be reported within 24 hours of delivery with video proof for a replacement.</p>
+                                </div>
+                            </div>
+                        )}
+
+                        {view === "faqs" && (
+                            <div className="max-w-4xl mx-auto bg-white p-10 rounded-xl shadow">
+                                <h1 className="text-3xl font-bold mb-6">Frequently Asked Questions</h1>
+                                <div className="space-y-6">
+                                    <div className="border-b pb-4">
+                                        <h4 className="font-bold text-lg">How do I pay?</h4>
+                                        <p className="text-gray-600">Currently, we support Cash on Delivery (COD) and Demo Wallet payments.</p>
+                                    </div>
+                                    <div className="border-b pb-4">
+                                        <h4 className="font-bold text-lg">What is the delivery time?</h4>
+                                        <p className="text-gray-600">Standard delivery takes 3-5 working days across Pakistan.</p>
+                                    </div>
+                                    <div className="border-b pb-4">
+                                        <h4 className="font-bold text-lg">Can I customize a frame?</h4>
+                                        <p className="text-gray-600">Yes! Contact us on WhatsApp for custom sizes and designs.</p>
+                                    </div>
+                                    <div className="border-b pb-4">
+                                        <h4 className="font-bold text-lg">Do you ship internationally?</h4>
+                                        <p className="text-gray-600">Currently, we only ship within Pakistan.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                        {view === "support" && (
+                            <div className="max-w-2xl mx-auto text-center bg-white p-10 rounded-xl shadow">
+                                <i className="ph ph-headset text-6xl text-yellow-400 mb-4"></i>
+                                <h1 className="text-3xl font-bold mb-4">We are here to help!</h1>
+                                <p className="text-gray-600 mb-8">Facing any issues? Contact our support team directly.</p>
+                                
+                                <div className="grid md:grid-cols-2 gap-4 text-left">
+                                    <div onClick={() => window.open(`https://wa.me/${ADMIN_WHATSAPP}`, '_blank')} className="cursor-pointer bg-green-50 p-6 rounded-xl border border-green-100 hover:shadow-md transition">
+                                        <div className="flex items-center gap-3 mb-2">
+                                            <i className="ph-fill ph-whatsapp-logo text-2xl text-green-600"></i>
+                                            <span className="font-bold text-lg">WhatsApp</span>
+                                        </div>
+                                        <p className="text-sm text-gray-500">Fastest Response</p>
+                                        <p className="font-bold">+{ADMIN_WHATSAPP}</p>
+                                    </div>
+
+                                    <div onClick={() => window.open(`mailto:${ADMIN_EMAIL}`, '_blank')} className="cursor-pointer bg-blue-50 p-6 rounded-xl border border-blue-100 hover:shadow-md transition">
+                                        <div className="flex items-center gap-3 mb-2">
+                                            <i className="ph-fill ph-envelope text-2xl text-blue-600"></i>
+                                            <span className="font-bold text-lg">Email</span>
+                                        </div>
+                                        <p className="text-sm text-gray-500">For Queries</p>
+                                        <p className="font-bold break-all">{ADMIN_EMAIL}</p>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                        {view === "success" && (
+                            <div className="text-center py-20 animate-fade-in">
+                                <div className="w-24 h-24 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6">
+                                    <i className="ph-bold ph-check text-5xl text-green-600"></i>
+                                </div>
+                                <h1 className="text-4xl font-bold text-slate-900 mb-4">Order Placed!</h1>
+                                <p className="text-gray-500 max-w-lg mx-auto mb-8">Your order details have been generated. Please complete the process in WhatsApp to confirm your delivery.</p>
+                                <div className="flex justify-center gap-4">
+                                    <button onClick={() => setView("orders")} className="px-6 py-3 border border-slate-300 rounded-lg font-bold hover:bg-gray-50">View History</button>
+                                    <button onClick={() => setView("home")} className="px-6 py-3 bg-slate-900 text-white rounded-lg font-bold hover:bg-slate-800">Shop More</button>
+                                </div>
+                            </div>
+                        )}
+                        
+                    </main>
+
+                    {/* --- FOOTER --- */}
+                    <footer className="bg-slate-900 text-slate-400 py-12 mt-10">
+                        <div className="max-w-7xl mx-auto px-4 grid grid-cols-1 md:grid-cols-4 gap-8">
+                            
+                            <div>
+                                <h3 className="text-white font-bold text-lg mb-4 flex items-center gap-2">
+                                    <i className="ph-fill ph-frame-corners text-yellow-400"></i> PAK FRAMES
+                                </h3>
+                                <p className="text-sm leading-relaxed mb-4">Pakistan's premium destination for wall art, luxury frames, and home decor. Est. 2024, Thriving in 2026.</p>
+                                <div className="flex gap-4">
+                                    <a href="#" className="hover:text-yellow-400 transition"><i className="ph-fill ph-facebook-logo text-xl"></i></a>
+                                    <a href="#" className="hover:text-yellow-400 transition"><i className="ph-fill ph-instagram-logo text-xl"></i></a>
+                                    <a href="#" className="hover:text-yellow-400 transition"><i className="ph-fill ph-tiktok-logo text-xl"></i></a>
+                                </div>
+                            </div>
+
+                            <div>
+                                <h4 className="text-white font-bold mb-4">Quick Links</h4>
+                                <ul className="space-y-2 text-sm">
+                                    <li onClick={() => {setView("home"); window.scrollTo(0,0)}} className="hover:text-yellow-400 cursor-pointer">Shop Home</li>
+                                    <li onClick={() => {setView("orders"); window.scrollTo(0,0)}} className="hover:text-yellow-400 cursor-pointer">Track Order</li>
+                                    <li onClick={() => {setView("profile"); window.scrollTo(0,0)}} className="hover:text-yellow-400 cursor-pointer">My Wallet</li>
+                                    <li onClick={() => {setView("support"); window.scrollTo(0,0)}} className="hover:text-yellow-400 cursor-pointer">Support Center</li>
+                                </ul>
+                            </div>
+
+                            <div>
+                                <h4 className="text-white font-bold mb-4">Legal</h4>
+                                <ul className="space-y-2 text-sm">
+                                    <li onClick={() => {setView("privacy"); window.scrollTo(0,0)}} className="hover:text-yellow-400 cursor-pointer">Privacy Policy</li>
+                                    <li onClick={() => {setView("terms"); window.scrollTo(0,0)}} className="hover:text-yellow-400 cursor-pointer">Terms of Service</li>
+                                    <li onClick={() => {setView("faqs"); window.scrollTo(0,0)}} className="hover:text-yellow-400 cursor-pointer">FAQs</li>
+                                </ul>
+                            </div>
+
+                            <div>
+                                <h4 className="text-white font-bold mb-4">Newsletter</h4>
+                                <p className="text-xs mb-3">Subscribe for exclusive offers and new arrivals.</p>
+                                <form onSubmit={handleNewsletter} className="flex flex-col gap-2">
+                                    <input name="newsEmail" type="email" placeholder="Your email address" required className="bg-slate-800 text-white px-4 py-2 rounded text-sm focus:outline-none focus:ring-1 focus:ring-yellow-400" />
+                                    <button type="submit" className="bg-yellow-400 text-slate-900 py-2 rounded font-bold text-sm hover:bg-yellow-500 transition">Subscribe</button>
+                                </form>
+                            </div>
+
+                        </div>
+                        <div className="border-t border-slate-800 mt-10 pt-6 text-center text-xs">
+                            <p>&copy; {CURRENT_YEAR} {STORE_NAME}. All rights reserved.</p>
+                            <p className="mt-2 text-slate-600">Contact: {ADMIN_EMAIL}</p>
+                        </div>
+                    </footer>
+
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
